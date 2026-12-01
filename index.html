@@ -10,10 +10,10 @@
     <meta name="theme-color" content="#0f172a">
     
     <title>Fazz Digital - Raport AI untuk TK/PAUD</title>
-    <link rel="icon" type="image/svg+xml" href="iconfazz.png">
-	
-    <!-- Favicon SVG Inline agar tidak ada error 404 icon -->
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%233b82f6'><path d='M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5'/></svg>">
+    
+    <!-- Favicon Utama & Fallback SVG Inline -->
+    <link rel="icon" type="image/png" href="iconfazz.png">
+    <link rel="alternate icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%233b82f6'><path d='M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5'/></svg>">
     
     <!-- Google Fonts: Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -44,17 +44,13 @@
          Menutupi iframe saat GAS sedang melakukan cold-start / memuat data awal
          ======================================================================= -->
     <div id="loadingScreen" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-slate-950 transition-opacity duration-500 ease-out">
-        <!-- Efek cahaya latar belakang halus -->
         <div class="absolute w-72 h-72 bg-blue-600/20 rounded-full blur-3xl pointer-events-none"></div>
         
         <div class="relative flex flex-col items-center max-w-xs text-center px-6">
-            <!-- Ikon Aplikasi & Spinner -->
             <div class="relative flex items-center justify-center w-20 h-20 mb-6">
-                <!-- Cincin Spinner Luar -->
                 <div class="absolute inset-0 border-4 border-slate-800 rounded-2xl"></div>
                 <div class="absolute inset-0 border-4 border-blue-500 border-t-transparent rounded-2xl animate-spin"></div>
                 
-                <!-- Logo Tengah -->
                 <div class="w-12 h-12 bg-gradient-to-tr from-blue-600 to-indigo-500 rounded-xl flex items-center justify-center shadow-lg shadow-blue-500/30">
                     <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
@@ -66,15 +62,13 @@
                 Memuat Aplikasi
             </h2>
             <p id="loadingSubtitle" class="text-xs text-slate-400 leading-relaxed mb-6">
-                Menghubungkan ke server Google Apps Script Aplikasi Fazz Digital Smart Report AI...
+                Menghubungkan ke server Google Apps Script...
             </p>
 
-            <!-- Indikator Progress Bar Indeterminate -->
             <div class="w-48 h-1.5 bg-slate-800 rounded-full overflow-hidden">
                 <div class="h-full bg-gradient-to-r from-blue-500 via-indigo-400 to-blue-500 w-1/2 rounded-full animate-[bounce_1.5s_infinite]"></div>
             </div>
 
-            <!-- Tombol Bantuan jika loading terlalu lama (misal > 12 detik) -->
             <button id="slowLoadBtn" onclick="toggleConfigModal(true)" class="hidden mt-6 px-4 py-2 text-xs font-medium text-slate-300 bg-slate-800/80 hover:bg-slate-800 border border-slate-700 rounded-lg transition">
                 Terlalu lama? Cek URL Aplikasi
             </button>
@@ -85,14 +79,6 @@
          2. CONTAINER UTAMA IFRAME (100dvh & PENANGANAN BANNER GAS)
          ======================================================================= -->
     <main id="appContainer" class="relative w-full h-[100dvh] overflow-hidden bg-white">
-        <!-- 
-            Catatan Teknis tentang Banner Peringatan GAS:
-            Jika aplikasi GAS di-deploy dengan "Execute as: Me" & "Who has access: Anyone",
-            Google menyisipkan banner abu-abu di bagian atas (~24px-30px) di dalam dokumen iframe.
-            Karena kebijakan keamanan Cross-Origin (CORS), CSS luar tidak bisa mengedit DOM dalam iframe.
-            Namun, fitur "Hide GAS Top Banner" di konfigurasi menggunakan teknik negative top margin 
-            (-26px) + kompensasi tinggi (calc(100dvh + 26px)) untuk memotong banner tersebut secara visual!
-        -->
         <iframe 
             id="gasFrame"
             class="w-full h-full border-0 block transition-all duration-300"
@@ -112,11 +98,10 @@
 
     <!-- =======================================================================
          4. TOMBOL FLOATING ACTION / QUICK MENU (POJOK KANAN BAWAH)
-         Minimalis, transparan saat tidak disentuh agar tidak mengganggu UI aplikasi
          ======================================================================= -->
     <div id="floatingWidget" class="fixed bottom-4 right-4 z-40 flex flex-col items-end gap-2">
         <!-- Menu Popup Cepat -->
-        <div id="quickMenu" class="hidden flex-col gap-1.5 p-2 mb-1 bg-slate-900/95 backdrop-blur-md border border-slate-700/80 rounded-2xl shadow-2xl min-w-[200px] text-xs">
+        <div id="quickMenu" class="hidden flex-col gap-1.5 p-2 mb-1 bg-slate-900/95 backdrop-blur-md border border-slate-700/80 rounded-2xl shadow-2xl min-w-[215px] text-xs">
             <div class="px-3 py-1.5 border-b border-slate-800 flex items-center justify-between">
                 <span class="font-semibold text-slate-200">Kontrol Wrapper</span>
                 <span id="connectionBadge" class="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
@@ -154,6 +139,14 @@
                 </svg>
                 Konfigurasi URL & Opsi
             </button>
+
+            <!-- MENU BARU: TENTANG APLIKASI (ABOUT) -->
+            <button onclick="toggleAboutModal(true)" class="flex items-center gap-2.5 w-full px-3 py-2.5 text-left text-slate-300 hover:text-white hover:bg-slate-800 rounded-xl transition">
+                <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                Tentang Aplikasi
+            </button>
         </div>
 
         <!-- Tombol Pemicu Floating -->
@@ -171,7 +164,7 @@
     <!-- =======================================================================
          5. MODAL KONFIGURASI CEPAT (PENGATURAN URL GAS & VISUAL TRIM)
          ======================================================================= -->
-    <div id="configModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+    <div id="configModal" onclick="if(event.target === this) toggleConfigModal(false)" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
         <div class="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl overflow-hidden">
             <!-- Header Modal -->
             <div class="px-6 py-4 bg-slate-900 border-b border-slate-800 flex items-center justify-between">
@@ -195,7 +188,6 @@
 
             <!-- Body Modal -->
             <div class="p-6 space-y-4 text-xs">
-                <!-- Input URL GAS -->
                 <div>
                     <label for="gasUrlInput" class="block font-medium text-slate-300 mb-1.5">
                         URL Web App Google Apps Script (<code class="text-blue-400">/exec</code>)
@@ -211,7 +203,6 @@
                     </p>
                 </div>
 
-                <!-- Input Judul Tab -->
                 <div>
                     <label for="appTitleInput" class="block font-medium text-slate-300 mb-1.5">
                         Judul Halaman Browser
@@ -220,13 +211,11 @@
                         type="text" 
                         id="appTitleInput" 
                         placeholder="Contoh: Sistem Informasi Akademik"
-						value="Fazz Digital - Smart Report AI Digital"
+                        value="Fazz Digital - Smart Report AI Digital"
                         class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 rounded-xl text-slate-100 placeholder-slate-600 outline-none transition">
                 </div>
 
-                <!-- Opsi Toggle -->
                 <div class="space-y-3 pt-2 border-t border-slate-800/80">
-                    <!-- Opsi 1: Potong Banner Peringatan GAS -->
                     <label class="flex items-start justify-between gap-3 cursor-pointer">
                         <div>
                             <span class="block font-medium text-slate-200">Sembunyikan Banner Peringatan GAS</span>
@@ -235,7 +224,6 @@
                         <input type="checkbox" id="hideBannerToggle" class="mt-1 w-4 h-4 rounded accent-blue-500 cursor-pointer">
                     </label>
 
-                    <!-- Opsi 2: Teruskan Query Parameter -->
                     <label class="flex items-start justify-between gap-3 cursor-pointer">
                         <div>
                             <span class="block font-medium text-slate-200">Parameter URL Forwarding</span>
@@ -244,7 +232,6 @@
                         <input type="checkbox" id="forwardParamsToggle" class="mt-1 w-4 h-4 rounded accent-blue-500 cursor-pointer">
                     </label>
 
-                    <!-- Opsi 3: Sembunyikan Tombol Floating -->
                     <label class="flex items-start justify-between gap-3 cursor-pointer">
                         <div>
                             <span class="block font-medium text-slate-200">Sembunyikan Tombol Floating</span>
@@ -254,7 +241,6 @@
                     </label>
                 </div>
 
-                <!-- Preview URL Akhir dengan Parameter -->
                 <div class="p-3 bg-slate-950/90 border border-slate-800 rounded-xl">
                     <span class="block text-[10px] uppercase tracking-wider text-slate-500 font-semibold mb-1">URL Target Iframe Aktif:</span>
                     <p id="resolvedUrlPreview" class="text-[11px] text-blue-400 break-all font-mono">-</p>
@@ -279,21 +265,114 @@
     </div>
 
     <!-- =======================================================================
-         6. LOGIKA JAVASCRIPT WRAPPER
+         6. MODAL ABOUT APLIKASI (BARU)
+         ======================================================================= -->
+    <div id="aboutModal" onclick="if(event.target === this) toggleAboutModal(false)" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+        <div class="relative w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl overflow-hidden">
+            <!-- Efek cahaya aksen -->
+            <div class="absolute -top-24 -right-24 w-48 h-48 bg-blue-600/20 rounded-full blur-3xl pointer-events-none"></div>
+
+            <!-- Header Modal -->
+            <div class="relative px-6 py-4 bg-slate-900/90 border-b border-slate-800 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center text-cyan-400">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-semibold text-white">Tentang Aplikasi</h3>
+                        <p class="text-[11px] text-slate-400">Informasi sistem & pengembang</p>
+                    </div>
+                </div>
+                <button onclick="toggleAboutModal(false)" class="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Body Modal -->
+            <div class="relative p-6 space-y-5 text-xs">
+                <!-- Identitas Aplikasi -->
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 shrink-0 bg-gradient-to-tr from-blue-600 to-indigo-500 rounded-2xl flex items-center justify-center shadow-lg shadow-blue-500/25 border border-blue-400/20">
+                        <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2 mb-1">
+                            <h4 class="text-base font-bold text-white tracking-tight">Fazz Digital</h4>
+                            <span class="px-2 py-0.5 text-[10px] font-semibold bg-blue-500/15 text-blue-400 border border-blue-500/30 rounded-full">
+                                v1.0.0
+                            </span>
+                        </div>
+                        <p class="text-slate-300 font-medium">Smart Raport AI untuk TK / PAUD</p>
+                    </div>
+                </div>
+
+                <!-- Deskripsi Singkat -->
+                <p class="text-slate-400 leading-relaxed">
+                    Platform asisten penyusunan laporan perkembangan peserta didik jenjang TK/PAUD berbasis kecerdasan buatan (AI). Dirancang untuk membantu pendidik menyusun narasi capaian pembelajaran secara cepat, terstruktur, dan personal.
+                </p>
+				<p class="text-slate-400 leading-relaxed">
+				Dedicated to My Beloved Son <strong class="text-cyan-500 md:text-lime-400">"Fasawwa Ahmadi Aqna"</strong> 
+				<span class="italic text-amber-200/90">Allahummaghfirlahu warhamhu wa'afihi wa'fuanhu...</span>#Al-Fatihah..
+				</p>
+
+                <!-- Fitur Utama -->
+                <div class="p-3.5 bg-slate-950/80 border border-slate-800/90 rounded-xl space-y-2.5">
+                    <span class="block text-[10px] uppercase tracking-wider text-slate-500 font-semibold">Kapabilitas Utama</span>
+                    <ul class="space-y-2 text-slate-300">
+                        <li class="flex items-center gap-2">
+                            <span class="w-1.5 h-1.5 rounded-full bg-blue-400"></span>
+                            Penyusunan narasi deskriptif raport otomatis berbasis AI
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <span class="w-1.5 h-1.5 rounded-full bg-indigo-400"></span>
+                            Terintegrasi langsung dengan database Google Workspace
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                            Antarmuka responsif di perangkat desktop maupun mobile
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Metadata Teknis -->
+                <div class="grid grid-cols-2 gap-2.5 pt-1">
+                    <div class="p-3 bg-slate-950/60 border border-slate-800/70 rounded-xl">
+                        <span class="block text-[10px] text-slate-500 mb-0.5">Pengembang</span>
+                        <span class="font-semibold text-slate-200">Fazz Digital Team</span>
+                    </div>
+                    <div class="p-3 bg-slate-950/60 border border-slate-800/70 rounded-xl">
+                        <span class="block text-[10px] text-slate-500 mb-0.5">Arsitektur</span>
+                        <span class="font-semibold text-slate-200">GAS WebApp Wrapper</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer Modal -->
+            <div class="px-6 py-3.5 bg-slate-950/60 border-t border-slate-800 flex items-center justify-between">
+                <span class="text-[11px] text-slate-500">&copy; 2026 Fazz Digital</span>
+                <button onclick="toggleAboutModal(false)" class="px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-500 rounded-xl shadow-lg shadow-blue-600/20 transition">
+                    Tutup
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =======================================================================
+         7. LOGIKA JAVASCRIPT WRAPPER
          ======================================================================= -->
     <script>
-        /**
-         * KONFIGURASI DEFAULT APLIKASI
-         * Ganti nilai `defaultGasUrl` di bawah ini dengan URL Web App Google Apps Script (/exec) Anda
-         * sebelum meng-hosting file HTML ini ke GitHub Pages, Vercel, Netlify, atau cPanel.
-         */
         const DEFAULT_CONFIG = {
-            // Contoh URL GAS (Ganti dengan URL deployment /exec milik Anda)
             defaultGasUrl: "https://script.google.com/macros/s/AKfycbwFo0aVHAfhR6NVEhtMWu0SG-nrHbVFIhU_YkX_exIcJgAjEBY2JUjlg-FP9GdRBlto/exec",
             appTitle: "Fazz Digital - Raport AI untuk TK/PAUD",
-            hideGasBanner: true,     // Menggeser iframe -26px untuk menyembunyikan bar peringatan Google
-            forwardParams: true,     // Meneruskan ?param=value dari URL wrapper ke URL GAS
-            hideFab: false           // Menyembunyikan tombol floating di pojok kanan bawah
+            hideGasBanner: true,
+            forwardParams: true,
+            hideFab: false
         };
 
         const STORAGE_KEY = "gas_wrapper_config_v1";
@@ -306,23 +385,19 @@
         const slowLoadBtn = document.getElementById("slowLoadBtn");
         const quickMenu = document.getElementById("quickMenu");
         const configModal = document.getElementById("configModal");
+        const aboutModal = document.getElementById("aboutModal");
         const floatingWidget = document.getElementById("floatingWidget");
 
-        /**
-         * Inisialisasi saat halaman dimuat
-         */
         window.addEventListener("DOMContentLoaded", () => {
             loadConfig();
             setupNetworkListeners();
             setupIframeListeners();
             
-            // Cek apakah pengguna membuka halaman dengan parameter khusus ?config=1
             const urlParams = new URLSearchParams(window.location.search);
             if (urlParams.get("config") === "1") {
                 toggleConfigModal(true);
             }
 
-            // Jika URL masih berupa placeholder default, otomatis buka modal konfigurasi
             if (currentConfig.defaultGasUrl.includes("GANTI_DENGAN_ID_DEPLOYMENT_ANDA")) {
                 hideLoadingScreen();
                 toggleConfigModal(true);
@@ -332,9 +407,6 @@
             }
         });
 
-        /**
-         * Memuat konfigurasi dari localStorage (jika ada)
-         */
         function loadConfig() {
             try {
                 const saved = localStorage.getItem(STORAGE_KEY);
@@ -346,9 +418,6 @@
             }
         }
 
-        /**
-         * Membangun URL final dengan menggabungkan URL GAS + Query Parameters dari browser (URL Forwarding)
-         */
         function buildTargetUrl() {
             let baseUrl = currentConfig.defaultGasUrl.trim();
             if (!baseUrl) return "";
@@ -359,7 +428,6 @@
                 if (currentConfig.forwardParams) {
                     const currentParams = new URLSearchParams(window.location.search);
                     currentParams.forEach((value, key) => {
-                        // Jangan teruskan parameter internal wrapper seperti 'config'
                         if (key !== "config") {
                             targetUrlObj.searchParams.set(key, value);
                         }
@@ -371,15 +439,9 @@
             }
         }
 
-        /**
-         * Menerapkan pengaturan visual (Judul, Potong Banner GAS, Visibilitas FAB)
-         */
         function applyWrapperSettings() {
-            // 1. Update Judul Halaman
             document.title = currentConfig.appTitle || DEFAULT_CONFIG.appTitle;
 
-            // 2. Penanganan Visual Banner Peringatan Google Apps Script
-            // Banner standar Google Apps Script memiliki tinggi sekitar 26px di bagian atas.
             if (currentConfig.hideGasBanner) {
                 gasFrame.style.marginTop = "-26px";
                 gasFrame.style.height = "calc(100dvh + 26px)";
@@ -388,7 +450,6 @@
                 gasFrame.style.height = "100dvh";
             }
 
-            // 3. Visibilitas Tombol Floating
             if (currentConfig.hideFab) {
                 floatingWidget.classList.add("hidden");
             } else {
@@ -396,9 +457,6 @@
             }
         }
 
-        /**
-         * Memuat URL GAS ke dalam iframe dan menampilkan loading screen
-         */
         function loadGasApplication() {
             const finalUrl = buildTargetUrl();
             if (!finalUrl) return;
@@ -407,21 +465,14 @@
             gasFrame.src = finalUrl;
         }
 
-        /**
-         * Mengatur event listener untuk mendeteksi kapan iframe selesai memuat
-         */
         function setupIframeListeners() {
             gasFrame.addEventListener("load", () => {
-                // Beri jeda singkat 300ms agar rendering awal GAS stabil sebelum splash screen hilang
                 setTimeout(() => {
                     hideLoadingScreen();
                 }, 300);
             });
         }
 
-        /**
-         * Menampilkan Loading Screen dengan timer pendeteksi koneksi lambat
-         */
         function showLoadingScreen() {
             clearTimeout(slowLoadTimer);
             slowLoadBtn.classList.add("hidden");
@@ -429,15 +480,11 @@
             loadingScreen.classList.remove("hidden", "opacity-0", "pointer-events-none");
             loadingScreen.classList.add("flex", "opacity-100");
 
-            // Jika lebih dari 10 detik belum selesai, tampilkan tombol bantuan
             slowLoadTimer = setTimeout(() => {
                 slowLoadBtn.classList.remove("hidden");
             }, 10000);
         }
 
-        /**
-         * Menyembunyikan Loading Screen dengan efek fade-out halus
-         */
         function hideLoadingScreen() {
             clearTimeout(slowLoadTimer);
             loadingScreen.classList.remove("opacity-100");
@@ -457,11 +504,18 @@
             quickMenu.classList.toggle("flex");
         }
 
-        // Tutup quick menu jika pengguna mengklik area lain
         document.addEventListener("click", (e) => {
             if (!floatingWidget.contains(e.target) && !quickMenu.classList.contains("hidden")) {
                 quickMenu.classList.add("hidden");
                 quickMenu.classList.remove("flex");
+            }
+        });
+
+        // Tutup modal menggunakan tombol Escape pada keyboard
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape") {
+                if (!configModal.classList.contains("hidden")) toggleConfigModal(false);
+                if (!aboutModal.classList.contains("hidden")) toggleAboutModal(false);
             }
         });
 
@@ -470,7 +524,6 @@
             quickMenu.classList.remove("flex");
 
             if (show) {
-                // Isi form modal dengan konfigurasi saat ini
                 document.getElementById("gasUrlInput").value = currentConfig.defaultGasUrl;
                 document.getElementById("appTitleInput").value = currentConfig.appTitle;
                 document.getElementById("hideBannerToggle").checked = currentConfig.hideGasBanner;
@@ -486,7 +539,20 @@
             }
         }
 
-        // Update live preview URL di dalam modal saat input berubah
+        // Kontrol Modal About Aplikasi
+        function toggleAboutModal(show) {
+            quickMenu.classList.add("hidden");
+            quickMenu.classList.remove("flex");
+
+            if (show) {
+                aboutModal.classList.remove("hidden");
+                aboutModal.classList.add("flex");
+            } else {
+                aboutModal.classList.add("hidden");
+                aboutModal.classList.remove("flex");
+            }
+        }
+
         document.getElementById("gasUrlInput").addEventListener("input", updatePreviewUrl);
         document.getElementById("forwardParamsToggle").addEventListener("change", updatePreviewUrl);
 
@@ -507,9 +573,6 @@
             }
         }
 
-        /**
-         * Menyimpan konfigurasi baru dan memuat ulang iframe
-         */
         function saveAndApplyConfig() {
             const newUrl = document.getElementById("gasUrlInput").value.trim();
             if (!newUrl || !newUrl.startsWith("http")) {
@@ -545,9 +608,6 @@
             showToast("Pengaturan dikembalikan ke default", "online");
         }
 
-        /**
-         * Aksi Utilitas Iframe
-         */
         function reloadIframe() {
             quickMenu.classList.add("hidden");
             quickMenu.classList.remove("flex");
@@ -574,9 +634,6 @@
             }
         }
 
-        /**
-         * Pemantauan Status Koneksi Internet (Online / Offline)
-         */
         function setupNetworkListeners() {
             updateConnectionBadge();
 
