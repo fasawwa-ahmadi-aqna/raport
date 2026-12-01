@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <!-- Pengaturan Meta Viewport untuk pengalaman aplikasi native (PWA-like) di perangkat mobile -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#0f172a">
+    
+    <title>Fazz Digital - Raport AI untuk TK/PAUD</title>
+    <link rel="icon" type="image/svg+xml" href="iconfazz.png">
+	
+    <!-- Favicon SVG Inline agar tidak ada error 404 icon -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%233b82f6'><path d='M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5'/></svg>">
+    
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="h-full w-full m-0 p-0 overflow-hidden bg-slate-950 text-slate-100 select-none antialiased">
+
+    <!-- =======================================================================
+         1. LAYAR LOADING (SPLASH SCREEN)
+         Menutupi iframe saat GAS sedang melakukan cold-start / memuat data awal
+         ======================================================================= -->
+    <div id="loadingScreen" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-slate-950 transition-opacity duration-500 ease-out">
+        <!-- Efek cahaya latar belakang halus -->
+        <div class="absolute w-72 h-72 bg-blue-600/20 rounded-full blur-3xl pointer-events-none"></div>
+        
+        <div class="relative flex flex-col items-center max-w-xs text-center px-6">
+            <!-- Ikon Aplikasi & Spinner -->
+            <div class="relative flex items-center justify-center w-20 h-20 mb-6">
+                <!-- Cincin Spinner Luar -->
+                <div class="absolute inset-0 border-4 border-slate-800 rounded-2xl"></div>
+                <div class="absolute inset-0 border-4 border-blue-500 border-t-transparent rounded-2xl animate-spin"></div>
+                
+                <!-- Logo Tengah -->
+                <div class="w-12 h-12 bg-gradient-to-tr from-blue-600 to-indigo-500 rounded-xl flex items-center justify-center shadow-lg shadow-blue-500/30">
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                    </svg>
+                </div>
+            </div>
+
+            <h2 id="loadingTitle" class="text-lg font-semibold tracking-tight text-white mb-1.5">
+                Memuat Aplikasi
+            </h2>
+            <p id="loadingSubtitle" class="text-xs text-slate-400 leading-relaxed mb-6">
+                Menghubungkan ke server Google Apps Script...
+            </p>
+
+            <!-- Indikator Progress Bar Indeterminate -->
+            <div class="w-48 h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                <div class="h-full bg-gradient-to-r from-blue-500 via-indigo-400 to-blue-500 w-1/2 rounded-full animate-[bounce_1.5s_infinite]"></div>
+            </div>
+
+            <!-- Tombol Bantuan jika loading terlalu lama (misal > 12 detik) -->
+            <button id="slowLoadBtn" onclick="toggleConfigModal(true)" class="hidden mt-6 px-4 py-2 text-xs font-medium text-slate-300 bg-slate-800/80 hover:bg-slate-800 border border-slate-700 rounded-lg transition">
+                Terlalu lama? Cek URL Aplikasi
+            </button>
+        </div>
+    </div>
+
+    <!-- =======================================================================
+         2. CONTAINER UTAMA IFRAME (100dvh & PENANGANAN BANNER GAS)
+         ======================================================================= -->
+    <main id="appContainer" class="relative w-full h-[100dvh] overflow-hidden bg-white">
+        <!-- 
+            Catatan Teknis tentang Banner Peringatan GAS:
+            Jika aplikasi GAS di-deploy dengan "Execute as: Me" & "Who has access: Anyone",
+            Google menyisipkan banner abu-abu di bagian atas (~24px-30px) di dalam dokumen iframe.
+            Karena kebijakan keamanan Cross-Origin (CORS), CSS luar tidak bisa mengedit DOM dalam iframe.
+            Namun, fitur "Hide GAS Top Banner" di konfigurasi menggunakan teknik negative top margin 
+            (-26px) + kompensasi tinggi (calc(100dvh + 26px)) untuk memotong banner tersebut secara visual!
+        -->
+        <iframe 
+            id="gasFrame"
+            class="w-full h-full border-0 block transition-all duration-300"
+            allow="geolocation *; microphone *; camera *; clipboard-read *; clipboard-write *; fullscreen *"
+            sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-downloads allow-modals allow-top-navigation-by-user-activation"
+            title="Google Apps Script Application">
+        </iframe>
+    </main>
+
+    <!-- =======================================================================
+         3. BANNER STATUS KONEKSI OFFLINE / ONLINE
+         ======================================================================= -->
+    <div id="networkToast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden items-center gap-2.5 px-4 py-2.5 rounded-full text-xs font-medium shadow-xl backdrop-blur-md border transition-all duration-300">
+        <span id="networkDot" class="w-2 h-2 rounded-full"></span>
+        <span id="networkText">Status Koneksi</span>
+    </div>
+
+    <!-- =======================================================================
+         4. TOMBOL FLOATING ACTION / QUICK MENU (POJOK KANAN BAWAH)
+         Minimalis, transparan saat tidak disentuh agar tidak mengganggu UI aplikasi
+         ======================================================================= -->
+    <div id="floatingWidget" class="fixed bottom-4 right-4 z-40 flex flex-col items-end gap-2">
+        <!-- Menu Popup Cepat -->
+        <div id="quickMenu" class="hidden flex-col gap-1.5 p-2 mb-1 bg-slate-900/95 backdrop-blur-md border border-slate-700/80 rounded-2xl shadow-2xl min-w-[200px] text-xs">
+            <div class="px-3 py-1.5 border-b border-slate-800 flex items-center justify-between">
+                <span class="font-semibold text-slate-200">Kontrol Wrapper</span>
+                <span id="connectionBadge" class="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Online
+                </span>
+            </div>
+            
+            <button onclick="reloadIframe()" class="flex items-center gap-2.5 w-full px-3 py-2.5 text-left text-slate-300 hover:text-white hover:bg-slate-800 rounded-xl transition">
+                <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                </svg>
+                Muat Ulang Aplikasi
+            </button>
+
+            <button onclick="toggleFullscreen()" class="flex items-center gap-2.5 w-full px-3 py-2.5 text-left text-slate-300 hover:text-white hover:bg-slate-800 rounded-xl transition">
+                <svg class="w-4 h-4 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"></path>
+                </svg>
+                Layar Penuh (Fullscreen)
+            </button>
+
+            <button onclick="openInNewTab()" class="flex items-center gap-2.5 w-full px-3 py-2.5 text-left text-slate-300 hover:text-white hover:bg-slate-800 rounded-xl transition">
+                <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
+                </svg>
+                Buka URL Asli GAS
+            </button>
+
+            <div class="border-t border-slate-800 my-0.5"></div>
+
+            <button onclick="toggleConfigModal(true)" class="flex items-center gap-2.5 w-full px-3 py-2.5 text-left text-slate-300 hover:text-white hover:bg-slate-800 rounded-xl transition">
+                <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                </svg>
+                Konfigurasi URL & Opsi
+            </button>
+        </div>
+
+        <!-- Tombol Pemicu Floating -->
+        <button 
+            id="fabButton"
+            onclick="toggleQuickMenu()"
+            aria-label="Menu Pengaturan Wrapper"
+            class="group flex items-center justify-center w-11 h-11 rounded-full bg-slate-900/75 hover:bg-slate-900 text-slate-200 border border-slate-700/70 shadow-lg backdrop-blur-md opacity-60 hover:opacity-100 active:scale-95 transition-all duration-200">
+            <svg class="w-5 h-5 transition-transform duration-200 group-hover:rotate-45" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path>
+            </svg>
+        </button>
+    </div>
+
+    <!-- =======================================================================
+         5. MODAL KONFIGURASI CEPAT (PENGATURAN URL GAS & VISUAL TRIM)
+         ======================================================================= -->
+    <div id="configModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+        <div class="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl overflow-hidden">
+            <!-- Header Modal -->
+            <div class="px-6 py-4 bg-slate-900 border-b border-slate-800 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-semibold text-white">Konfigurasi WebApp GAS</h3>
+                        <p class="text-[11px] text-slate-400">Atur endpoint Google Apps Script & tampilan</p>
+                    </div>
+                </div>
+                <button onclick="toggleConfigModal(false)" class="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Body Modal -->
+            <div class="p-6 space-y-4 text-xs">
+                <!-- Input URL GAS -->
+                <div>
+                    <label for="gasUrlInput" class="block font-medium text-slate-300 mb-1.5">
+                        URL Web App Google Apps Script (<code class="text-blue-400">/exec</code>)
+                    </label>
+                    <input 
+                        type="url" 
+                        id="gasUrlInput" 
+                        placeholder="https://script.google.com/macros/s/.../exec"
+                        class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 rounded-xl text-slate-100 placeholder-slate-600 outline-none transition">
+                    <p class="mt-1.5 text-[11px] text-slate-400">
+                        Pastikan di kode GAS (<code class="text-slate-300">doGet()</code>) sudah ditambahkan: 
+                        <code class="text-emerald-400">.setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL)</code>
+                    </p>
+                </div>
+
+                <!-- Input Judul Tab -->
+                <div>
+                    <label for="appTitleInput" class="block font-medium text-slate-300 mb-1.5">
+                        Judul Halaman Browser
+                    </label>
+                    <input 
+                        type="text" 
+                        id="appTitleInput" 
+                        placeholder="Contoh: Sistem Informasi Akademik"
+						value="Fazz Digital - Smart Report AI Digital"
+                        class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 rounded-xl text-slate-100 placeholder-slate-600 outline-none transition">
+                </div>
+
+                <!-- Opsi Toggle -->
+                <div class="space-y-3 pt-2 border-t border-slate-800/80">
+                    <!-- Opsi 1: Potong Banner Peringatan GAS -->
+                    <label class="flex items-start justify-between gap-3 cursor-pointer">
+                        <div>
+                            <span class="block font-medium text-slate-200">Sembunyikan Banner Peringatan GAS</span>
+                            <span class="block text-[11px] text-slate-400">Menggeser iframe ke atas (-26px) untuk menutupi bar abu-abu bawaan Google secara visual.</span>
+                        </div>
+                        <input type="checkbox" id="hideBannerToggle" class="mt-1 w-4 h-4 rounded accent-blue-500 cursor-pointer">
+                    </label>
+
+                    <!-- Opsi 2: Teruskan Query Parameter -->
+                    <label class="flex items-start justify-between gap-3 cursor-pointer">
+                        <div>
+                            <span class="block font-medium text-slate-200">Parameter URL Forwarding</span>
+                            <span class="block text-[11px] text-slate-400">Otomatis meneruskan query string (misal <code class="text-slate-300">?page=profil&id=12</code>) ke GAS.</span>
+                        </div>
+                        <input type="checkbox" id="forwardParamsToggle" class="mt-1 w-4 h-4 rounded accent-blue-500 cursor-pointer">
+                    </label>
+
+                    <!-- Opsi 3: Sembunyikan Tombol Floating -->
+                    <label class="flex items-start justify-between gap-3 cursor-pointer">
+                        <div>
+                            <span class="block font-medium text-slate-200">Sembunyikan Tombol Floating</span>
+                            <span class="block text-[11px] text-slate-400">Tampilan 100% bersih tanpa ikon kontrol di pojok kanan bawah. (Akses pengaturan via <code class="text-slate-300">?config=1</code>).</span>
+                        </div>
+                        <input type="checkbox" id="hideFabToggle" class="mt-1 w-4 h-4 rounded accent-blue-500 cursor-pointer">
+                    </label>
+                </div>
+
+                <!-- Preview URL Akhir dengan Parameter -->
+                <div class="p-3 bg-slate-950/90 border border-slate-800 rounded-xl">
+                    <span class="block text-[10px] uppercase tracking-wider text-slate-500 font-semibold mb-1">URL Target Iframe Aktif:</span>
+                    <p id="resolvedUrlPreview" class="text-[11px] text-blue-400 break-all font-mono">-</p>
+                </div>
+            </div>
+
+            <!-- Footer Modal -->
+            <div class="px-6 py-4 bg-slate-950/60 border-t border-slate-800 flex items-center justify-between gap-3">
+                <button onclick="resetConfig()" class="px-3.5 py-2 text-xs font-medium text-rose-400 hover:bg-rose-500/10 rounded-xl transition">
+                    Reset Default
+                </button>
+                <div class="flex items-center gap-2">
+                    <button onclick="toggleConfigModal(false)" class="px-4 py-2 text-xs font-medium text-slate-300 hover:bg-slate-800 rounded-xl transition">
+                        Batal
+                    </button>
+                    <button onclick="saveAndApplyConfig()" class="px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-500 rounded-xl shadow-lg shadow-blue-600/20 transition">
+                        Simpan & Terapkan
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =======================================================================
+         6. LOGIKA JAVASCRIPT WRAPPER
+         ======================================================================= -->
+    <script>
+        /**
+         * KONFIGURASI DEFAULT APLIKASI
+         * Ganti nilai `defaultGasUrl` di bawah ini dengan URL Web App Google Apps Script (/exec) Anda
+         * sebelum meng-hosting file HTML ini ke GitHub Pages, Vercel, Netlify, atau cPanel.
+         */
+        const DEFAULT_CONFIG = {
+            // Contoh URL GAS (Ganti dengan URL deployment /exec milik Anda)
+            defaultGasUrl: "https://script.google.com/macros/s/AKfycbwFo0aVHAfhR6NVEhtMWu0SG-nrHbVFIhU_YkX_exIcJgAjEBY2JUjlg-FP9GdRBlto/exec",
+            appTitle: "Fazz Digital - Raport AI untuk TK/PAUD",
+            hideGasBanner: true,     // Menggeser iframe -26px untuk menyembunyikan bar peringatan Google
+            forwardParams: true,     // Meneruskan ?param=value dari URL wrapper ke URL GAS
+            hideFab: false           // Menyembunyikan tombol floating di pojok kanan bawah
+        };
+
+        const STORAGE_KEY = "gas_wrapper_config_v1";
+        let currentConfig = { ...DEFAULT_CONFIG };
+        let slowLoadTimer = null;
+
+        // Referensi Elemen DOM
+        const gasFrame = document.getElementById("gasFrame");
+        const loadingScreen = document.getElementById("loadingScreen");
+        const slowLoadBtn = document.getElementById("slowLoadBtn");
+        const quickMenu = document.getElementById("quickMenu");
+        const configModal = document.getElementById("configModal");
+        const floatingWidget = document.getElementById("floatingWidget");
+
+        /**
+         * Inisialisasi saat halaman dimuat
+         */
+        window.addEventListener("DOMContentLoaded", () => {
+            loadConfig();
+            setupNetworkListeners();
+            setupIframeListeners();
+            
+            // Cek apakah pengguna membuka halaman dengan parameter khusus ?config=1
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.get("config") === "1") {
+                toggleConfigModal(true);
+            }
+
+            // Jika URL masih berupa placeholder default, otomatis buka modal konfigurasi
+            if (currentConfig.defaultGasUrl.includes("GANTI_DENGAN_ID_DEPLOYMENT_ANDA")) {
+                hideLoadingScreen();
+                toggleConfigModal(true);
+            } else {
+                applyWrapperSettings();
+                loadGasApplication();
+            }
+        });
+
+        /**
+         * Memuat konfigurasi dari localStorage (jika ada)
+         */
+        function loadConfig() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    currentConfig = { ...DEFAULT_CONFIG, ...JSON.parse(saved) };
+                }
+            } catch (err) {
+                console.warn("Gagal membaca localStorage:", err);
+            }
+        }
+
+        /**
+         * Membangun URL final dengan menggabungkan URL GAS + Query Parameters dari browser (URL Forwarding)
+         */
+        function buildTargetUrl() {
+            let baseUrl = currentConfig.defaultGasUrl.trim();
+            if (!baseUrl) return "";
+
+            try {
+                const targetUrlObj = new URL(baseUrl);
+                
+                if (currentConfig.forwardParams) {
+                    const currentParams = new URLSearchParams(window.location.search);
+                    currentParams.forEach((value, key) => {
+                        // Jangan teruskan parameter internal wrapper seperti 'config'
+                        if (key !== "config") {
+                            targetUrlObj.searchParams.set(key, value);
+                        }
+                    });
+                }
+                return targetUrlObj.toString();
+            } catch (e) {
+                return baseUrl;
+            }
+        }
+
+        /**
+         * Menerapkan pengaturan visual (Judul, Potong Banner GAS, Visibilitas FAB)
+         */
+        function applyWrapperSettings() {
+            // 1. Update Judul Halaman
+            document.title = currentConfig.appTitle || DEFAULT_CONFIG.appTitle;
+
+            // 2. Penanganan Visual Banner Peringatan Google Apps Script
+            // Banner standar Google Apps Script memiliki tinggi sekitar 26px di bagian atas.
+            if (currentConfig.hideGasBanner) {
+                gasFrame.style.marginTop = "-26px";
+                gasFrame.style.height = "calc(100dvh + 26px)";
+            } else {
+                gasFrame.style.marginTop = "0px";
+                gasFrame.style.height = "100dvh";
+            }
+
+            // 3. Visibilitas Tombol Floating
+            if (currentConfig.hideFab) {
+                floatingWidget.classList.add("hidden");
+            } else {
+                floatingWidget.classList.remove("hidden");
+            }
+        }
+
+        /**
+         * Memuat URL GAS ke dalam iframe dan menampilkan loading screen
+         */
+        function loadGasApplication() {
+            const finalUrl = buildTargetUrl();
+            if (!finalUrl) return;
+
+            showLoadingScreen();
+            gasFrame.src = finalUrl;
+        }
+
+        /**
+         * Mengatur event listener untuk mendeteksi kapan iframe selesai memuat
+         */
+        function setupIframeListeners() {
+            gasFrame.addEventListener("load", () => {
+                // Beri jeda singkat 300ms agar rendering awal GAS stabil sebelum splash screen hilang
+                setTimeout(() => {
+                    hideLoadingScreen();
+                }, 300);
+            });
+        }
+
+        /**
+         * Menampilkan Loading Screen dengan timer pendeteksi koneksi lambat
+         */
+        function showLoadingScreen() {
+            clearTimeout(slowLoadTimer);
+            slowLoadBtn.classList.add("hidden");
+            
+            loadingScreen.classList.remove("hidden", "opacity-0", "pointer-events-none");
+            loadingScreen.classList.add("flex", "opacity-100");
+
+            // Jika lebih dari 10 detik belum selesai, tampilkan tombol bantuan
+            slowLoadTimer = setTimeout(() => {
+                slowLoadBtn.classList.remove("hidden");
+            }, 10000);
+        }
+
+        /**
+         * Menyembunyikan Loading Screen dengan efek fade-out halus
+         */
+        function hideLoadingScreen() {
+            clearTimeout(slowLoadTimer);
+            loadingScreen.classList.remove("opacity-100");
+            loadingScreen.classList.add("opacity-0", "pointer-events-none");
+            
+            setTimeout(() => {
+                loadingScreen.classList.add("hidden");
+                loadingScreen.classList.remove("flex");
+            }, 500);
+        }
+
+        /**
+         * Kontrol Menu & Modal
+         */
+        function toggleQuickMenu() {
+            quickMenu.classList.toggle("hidden");
+            quickMenu.classList.toggle("flex");
+        }
+
+        // Tutup quick menu jika pengguna mengklik area lain
+        document.addEventListener("click", (e) => {
+            if (!floatingWidget.contains(e.target) && !quickMenu.classList.contains("hidden")) {
+                quickMenu.classList.add("hidden");
+                quickMenu.classList.remove("flex");
+            }
+        });
+
+        function toggleConfigModal(show) {
+            quickMenu.classList.add("hidden");
+            quickMenu.classList.remove("flex");
+
+            if (show) {
+                // Isi form modal dengan konfigurasi saat ini
+                document.getElementById("gasUrlInput").value = currentConfig.defaultGasUrl;
+                document.getElementById("appTitleInput").value = currentConfig.appTitle;
+                document.getElementById("hideBannerToggle").checked = currentConfig.hideGasBanner;
+                document.getElementById("forwardParamsToggle").checked = currentConfig.forwardParams;
+                document.getElementById("hideFabToggle").checked = currentConfig.hideFab;
+                updatePreviewUrl();
+
+                configModal.classList.remove("hidden");
+                configModal.classList.add("flex");
+            } else {
+                configModal.classList.add("hidden");
+                configModal.classList.remove("flex");
+            }
+        }
+
+        // Update live preview URL di dalam modal saat input berubah
+        document.getElementById("gasUrlInput").addEventListener("input", updatePreviewUrl);
+        document.getElementById("forwardParamsToggle").addEventListener("change", updatePreviewUrl);
+
+        function updatePreviewUrl() {
+            const tempUrl = document.getElementById("gasUrlInput").value.trim();
+            const forward = document.getElementById("forwardParamsToggle").checked;
+            try {
+                const u = new URL(tempUrl);
+                if (forward) {
+                    const params = new URLSearchParams(window.location.search);
+                    params.forEach((v, k) => {
+                        if (k !== "config") u.searchParams.set(k, v);
+                    });
+                }
+                document.getElementById("resolvedUrlPreview").textContent = u.toString();
+            } catch {
+                document.getElementById("resolvedUrlPreview").textContent = tempUrl || "URL belum valid";
+            }
+        }
+
+        /**
+         * Menyimpan konfigurasi baru dan memuat ulang iframe
+         */
+        function saveAndApplyConfig() {
+            const newUrl = document.getElementById("gasUrlInput").value.trim();
+            if (!newUrl || !newUrl.startsWith("http")) {
+                showToast("Masukkan URL Google Apps Script yang valid (https://...)", "offline");
+                return;
+            }
+
+            currentConfig = {
+                defaultGasUrl: newUrl,
+                appTitle: document.getElementById("appTitleInput").value.trim() || DEFAULT_CONFIG.appTitle,
+                hideGasBanner: document.getElementById("hideBannerToggle").checked,
+                forwardParams: document.getElementById("forwardParamsToggle").checked,
+                hideFab: document.getElementById("hideFabToggle").checked
+            };
+
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(currentConfig));
+            } catch (e) {
+                console.warn("Tidak dapat menyimpan ke localStorage:", e);
+            }
+
+            toggleConfigModal(false);
+            applyWrapperSettings();
+            loadGasApplication();
+            showToast("Konfigurasi berhasil diterapkan", "online");
+        }
+
+        function resetConfig() {
+            localStorage.removeItem(STORAGE_KEY);
+            currentConfig = { ...DEFAULT_CONFIG };
+            toggleConfigModal(false);
+            toggleConfigModal(true);
+            showToast("Pengaturan dikembalikan ke default", "online");
+        }
+
+        /**
+         * Aksi Utilitas Iframe
+         */
+        function reloadIframe() {
+            quickMenu.classList.add("hidden");
+            quickMenu.classList.remove("flex");
+            loadGasApplication();
+        }
+
+        function openInNewTab() {
+            const target = buildTargetUrl();
+            if (target) window.open(target, "_blank", "noopener,noreferrer");
+        }
+
+        function toggleFullscreen() {
+            quickMenu.classList.add("hidden");
+            quickMenu.classList.remove("flex");
+
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch((err) => {
+                    showToast("Mode layar penuh tidak didukung browser ini", "offline");
+                });
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                }
+            }
+        }
+
+        /**
+         * Pemantauan Status Koneksi Internet (Online / Offline)
+         */
+        function setupNetworkListeners() {
+            updateConnectionBadge();
+
+            window.addEventListener("online", () => {
+                updateConnectionBadge();
+                showToast("Koneksi internet kembali terhubung", "online");
+            });
+
+            window.addEventListener("offline", () => {
+                updateConnectionBadge();
+                showToast("Koneksi terputus! Anda sedang offline", "offline");
+            });
+        }
+
+        function updateConnectionBadge() {
+            const badge = document.getElementById("connectionBadge");
+            if (navigator.onLine) {
+                badge.className = "inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20";
+                badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Online`;
+            } else {
+                badge.className = "inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-rose-500/10 text-rose-400 border border-rose-500/20";
+                badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span> Offline`;
+            }
+        }
+
+        function showToast(message, type = "online") {
+            const toast = document.getElementById("networkToast");
+            const dot = document.getElementById("networkDot");
+            const text = document.getElementById("networkText");
+
+            text.textContent = message;
+            
+            if (type === "online") {
+                toast.className = "fixed top-4 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2.5 px-4 py-2.5 rounded-full text-xs font-medium shadow-xl backdrop-blur-md bg-slate-900/90 text-emerald-400 border border-emerald-500/30 transition-all duration-300";
+                dot.className = "w-2 h-2 rounded-full bg-emerald-400 animate-pulse";
+            } else {
+                toast.className = "fixed top-4 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2.5 px-4 py-2.5 rounded-full text-xs font-medium shadow-xl backdrop-blur-md bg-slate-900/90 text-rose-400 border border-rose-500/30 transition-all duration-300";
+                dot.className = "w-2 h-2 rounded-full bg-rose-400 animate-ping";
+            }
+
+            setTimeout(() => {
+                toast.classList.add("hidden");
+                toast.classList.remove("flex");
+            }, 4000);
+        }
+    </script>
+</body>
+</html>
