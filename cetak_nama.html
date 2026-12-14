@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cetak Label Nama A4 - 12 Per Halaman</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #0f0f13;
+    --surface: #1a1a22;
+    --surface-2: #23232d;
+    --accent: #6c5ce7;
+    --accent-2: #a29bfe;
+    --accent-glow: rgba(108, 92, 231, 0.35);
+    --text: #f1f1f5;
+    --text-dim: #8b8b9e;
+    --border: rgba(255,255,255,0.08);
+    --radius: 20px;
+  }
+
+  body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    background-image:
+      radial-gradient(ellipse 80% 50% at 50% -20%, rgba(108,92,231,0.18), transparent),
+      radial-gradient(ellipse 60% 40% at 100% 100%, rgba(162,155,254,0.08), transparent);
+    padding-bottom: 50px;
+  }
+
+  /* ===== HEADER ===== */
+  header {
+    padding: 32px 40px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  .logo { display: flex; align-items: center; gap: 14px; }
+
+  .logo-icon {
+    width: 46px; height: 46px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    display: grid; place-items: center;
+    box-shadow: 0 8px 24px var(--accent-glow);
+    font-size: 22px;
+  }
+
+  .logo h1 { font-size: 22px; font-weight: 800; letter-spacing: -0.5px; }
+  .logo p { font-size: 12px; color: var(--text-dim); font-weight: 500; }
+
+  /* ===== TOOLBAR ===== */
+  .toolbar { display: flex; gap: 10px; flex-wrap: wrap; }
+
+  .btn {
+    border: none; padding: 12px 22px; border-radius: 14px;
+    font-family: inherit; font-size: 14px; font-weight: 700;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+    transition: all 0.2s ease;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), #7c6cf0);
+    color: #fff; box-shadow: 0 8px 24px var(--accent-glow);
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 32px var(--accent-glow); }
+  
+  .btn-ghost {
+    background: var(--surface-2); color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn-ghost:hover { background: #2d2d3a; border-color: var(--accent); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none !important; }
+
+  /* ===== MAIN LAYOUT ===== */
+  main { max-width: 1400px; margin: 0 auto; padding: 10px 40px 60px; }
+
+  .section-label {
+    font-size: 13px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 1.5px; color: var(--text-dim); margin-bottom: 14px;
+    display: flex; align-items: center; gap: 10px;
+  }
+
+  /* ===== INPUT SECTION ===== */
+  .input-group {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-bottom: 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+  }
+
+  .input-row {
+    display: flex;
+    gap: 15px;
+    align-items: flex-end;
+    flex-wrap: wrap;
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+    min-width: 250px;
+  }
+
+  .form-group label { font-size: 13px; font-weight: 600; color: var(--text-dim); }
+  
+  .form-control {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+    transition: 0.2s;
+  }
+  .form-control:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
+
+  /* ===== A4 PREVIEW ===== */
+  .preview-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 30px;
+    min-height: 400px;
+    overflow-x: auto;
+  }
+
+  .sheet {
+    background: #fff;
+    width: 210mm;
+    min-height: 297mm;
+    padding: 10mm;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: repeat(6, 1fr);
+    gap: 2mm;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    color: #000;
+    flex-shrink: 0;
+  }
+
+  .label-box {
+    border: 1px solid #000;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 4mm;
+    text-align: center;
+    background: white;
+    border-radius: 2px;
+  }
+
+  .label-box .nama {
+    font-size: 16pt;
+    font-weight: 800;
+    margin-bottom: 2mm;
+    text-transform: uppercase;
+    line-height: 1.2;
+    word-wrap: break-word;
+  }
+
+  .label-box .nisn {
+    font-size: 13pt;
+    font-weight: 600;
+    color: #333;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text-dim);
+    font-weight: 500;
+  }
+
+  /* ===== TOAST ===== */
+  .toast {
+    position: fixed; bottom: 28px; left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: var(--surface-2); border: 1px solid var(--border);
+    color: var(--text); padding: 14px 24px; border-radius: 14px;
+    font-size: 14px; font-weight: 600;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.5);
+    opacity: 0; transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    z-index: 100; display: flex; align-items: center; gap: 10px;
+    pointer-events: none;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 900px) {
+    header, main { padding-left: 20px; padding-right: 20px; }
+    .sheet { padding: 6mm; gap: 1.5mm; }
+  }
+
+  /* ===== PRINT STYLES ===== */
+  @media print {
+    body { background: #fff; margin: 0; padding: 0; }
+    header, .input-group, .section-label, .preview-wrap > .empty-state, .toast {
+      display: none !important;
+    }
+    main { padding: 0; margin: 0; max-width: none; }
+    .preview-wrap {
+      background: #fff; border: none; padding: 0; margin: 0;
+      display: block; min-height: auto; border-radius: 0;
+    }
+    .sheet {
+      box-shadow: none;
+      width: 210mm;
+      height: 297mm;
+      padding: 10mm;
+      gap: 2mm;
+      page-break-after: always;
+      margin: 0;
+      box-sizing: border-box;
+    }
+    .label-box { break-inside: avoid; border: 1px solid #000 !important; }
+    @page { size: A4 portrait; margin: 0; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">🏷️</div>
+    <div>
+      <h1>Label Nama A4</h1>
+      <p>Cetak 12 label per lembar</p>
+    </div>
+  </div>
+  <div class="toolbar">
+    <button class="btn btn-ghost" id="btnReset" title="Muat Ulang Data">
+      <span>🔄</span> Muat Ulang
+    </button>
+    <button class="btn btn-primary" id="btnPrint" disabled>
+      <span>🖨️</span> Cetak / Print
+    </button>
+  </div>
+</header>
+
+<main>
+  <!-- INPUT SPREADSHEET -->
+  <div class="input-group">
+    <div class="input-row">
+      <div class="form-group">
+        <label>URL Spreadsheet atau ID</label>
+        <input type="text" id="spreadsheetId" class="form-control" placeholder="Tempel URL Spreadsheet di sini..." value="1lLqnOnGK5_JeSwHicPsJ-MBkm-fF2WkEXPkcwq7RkDc">
+      </div>
+      <div class="form-group" style="max-width: 200px;">
+        <label>Nama Sheet</label>
+        <input type="text" id="sheetName" class="form-control" value="Profil">
+      </div>
+      <div class="form-group" style="max-width: 200px;">
+        <label>Filter NPSN (Opsional)</label>
+        <input type="text" id="filterNpsn" value="20349382" class="form-control" placeholder="Kosongkan jika semua">
+      </div>
+      <button class="btn btn-primary" id="btnLoad" style="height: 44px;">
+        <span>📥</span> Ambil Data
+      </button>
+    </div>
+  </div>
+
+  <!-- PREVIEW -->
+  <div class="section-label">Preview Lembar A4</div>
+  <div class="preview-wrap" id="previewWrap">
+    <div class="empty-state" id="emptyState">
+      Silakan klik <b>Ambil Data</b> untuk memuat label dari Spreadsheet.
+    </div>
+  </div>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function() {
+  'use strict';
+
+  const btnLoad = document.getElementById('btnLoad');
+  const btnPrint = document.getElementById('btnPrint');
+  const btnReset = document.getElementById('btnReset');
+  const previewWrap = document.getElementById('previewWrap');
+  const emptyState = document.getElementById('emptyState');
+  const toastEl = document.getElementById('toast');
+  
+  // Input fields
+  const inputSpreadsheet = document.getElementById('spreadsheetId');
+  const inputSheet = document.getElementById('sheetName');
+  const inputNpsn = document.getElementById('filterNpsn');
+
+  let toastTimer;
+  function showToast(msg) {
+    toastEl.innerHTML = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 3000);
+  }
+
+  // Fungsi Ekstrak ID dari URL
+  function extractId(input) {
+    const match = input.match(/\/d\/([a-zA-Z0-9-_]+)/);
+    return match ? match[1] : input.trim();
+  }
+
+  // ===== FETCH DATA DARI GOOGLE SHEETS (Google Visualization API) =====
+  function fetchData() {
+    const rawId = inputSpreadsheet.value;
+    const sheetName = inputSheet.value.trim();
+    const filter = inputNpsn.value.trim().toUpperCase();
+
+    if (!rawId || !sheetName) {
+      showToast('⚠️ URL Spreadsheet dan Nama Sheet wajib diisi!');
+      return;
+    }
+
+    const docId = extractId(rawId);
+    btnLoad.disabled = true;
+    btnLoad.innerHTML = '<span>⏳</span> Memuat...';
+    emptyState.style.display = 'block';
+    emptyState.innerHTML = 'Sedang mengambil data dari Google Sheets...';
+    
+    // Hapus sheet lama
+    document.querySelectorAll('.sheet').forEach(el => el.remove());
+
+    // Buat script tag untuk JSONP
+    const callbackName = 'gsCallback_' + Date.now();
+    window[callbackName] = function(data) {
+      // Hapus script setelah selesai
+      const scriptTag = document.getElementById(callbackName);
+      if (scriptTag) scriptTag.remove();
+      delete window[callbackName];
+      
+      btnLoad.disabled = false;
+      btnLoad.innerHTML = '<span>📥</span> Ambil Data';
+
+      if (!data || !data.table || !data.table.rows) {
+        emptyState.innerHTML = '❌ Gagal memuat data. Pastikan Spreadsheet bisa diakses publik (Anyone with the link).';
+        showToast('❌ Gagal memuat data');
+        return;
+      }
+
+      processData(data.table, filter);
+    };
+
+    // Format URL API Google Visualization
+    const url = `https://docs.google.com/spreadsheets/d/${docId}/gviz/tq?tqx=responseHandler:${callbackName}&sheet=${encodeURIComponent(sheetName)}`;
+    
+    const script = document.createElement('script');
+    script.id = callbackName;
+    script.src = url;
+    script.onerror = function() {
+      btnLoad.disabled = false;
+      btnLoad.innerHTML = '<span>📥</span> Ambil Data';
+      emptyState.innerHTML = '❌ Error jaringan. Pastikan ID Spreadsheet benar.';
+      showToast('❌ Error jaringan');
+    };
+    document.body.appendChild(script);
+  }
+
+  // ===== PROSES DATA DARI SHEET =====
+  function processData(table, filterNpsn) {
+    const cols = table.cols;
+    const rows = table.rows;
+
+    if (!rows || rows.length === 0) {
+      emptyState.innerHTML = 'Data kosong di dalam sheet tersebut.';
+      return;
+    }
+
+    // Cari index kolom
+    let idxNama = -1, idxNisn = -1, idxNpsn = -1, idxNis = -1;
+    cols.forEach((col, i) => {
+      const label = (col.label || '').toUpperCase();
+      if (label === 'NAMA') idxNama = i;
+      if (label === 'NISN') idxNisn = i;
+      if (label === 'NPSN') idxNpsn = i;
+	  if (label === 'NIS') idxNis = i; 
+    });
+
+    if (idxNama === -1) {
+      emptyState.innerHTML = '❌ Kolom "NAMA" tidak ditemukan di sheet. Pastikan header sesuai.';
+      return;
+    }
+
+    // Ekstrak data
+    const students = [];
+    rows.forEach(row => {
+      const c = row.c; // Array sel
+      const nama = c[idxNama] && c[idxNama].v ? String(c[idxNama].v).trim() : '';
+      
+      if (!nama) return; // Skip baris kosong
+
+      // Cek NPSN filter
+      let npsn = '';
+      if (idxNpsn !== -1 && c[idxNpsn]) {
+        npsn = c[idxNpsn].v ? String(c[idxNpsn].v).trim().toUpperCase() : '';
+      }
+
+      if (filterNpsn && npsn && npsn !== filterNpsn) {
+        return; // Skip jika tidak cocok
+      }
+
+      let nisn = '-';
+      if (idxNisn !== -1 && c[idxNisn] && c[idxNisn].v) {
+        nisn = String(c[idxNisn].v).trim();
+      }
+
+      let nis = '-'; // <-- Tambahan NIS
+      if (idxNis !== -1 && c[idxNis] && c[idxNis].v) {
+        nis = String(c[idxNis].v).trim();
+      }
+
+      students.push({ nama, nisn, nis }); 
+    });
+
+    if (students.length === 0) {
+      emptyState.innerHTML = 'Tidak ada data siswa yang cocok dengan filter.';
+      return;
+    }
+
+    renderLabels(students);
+  }
+
+  // ===== RENDER LABEL KE A4 =====
+  function renderLabels(students) {
+    emptyState.style.display = 'none';
+    
+    // Kelompokkan per 12 siswa
+    const chunkSize = 12;
+    for (let i = 0; i < students.length; i += chunkSize) {
+      const chunk = students.slice(i, i + chunkSize);
+      
+      const sheet = document.createElement('div');
+      sheet.className = 'sheet';
+
+      chunk.forEach(siswa => {
+        const div = document.createElement('div');
+        div.className = 'label-box';
+        div.innerHTML = `
+          <div class="nama">${siswa.nama}</div>
+          <div class="nisn">NIS / NISN : ${siswa.nis} / ${siswa.nisn}</div>
+        `;
+        sheet.appendChild(div);
+      });
+
+      // Isi sisa kotak jika kurang dari 12 (opsional)
+      // for (let j = chunk.length; j < 12; j++) {
+      //   const div = document.createElement('div');
+      //   div.className = 'label-box';
+      //   sheet.appendChild(div);
+      // }
+
+      previewWrap.appendChild(sheet);
+    }
+
+    btnPrint.disabled = false;
+    showToast(`✅ ${students.length} data berhasil dimuat (${Math.ceil(students.length / 12)} halaman A4)`);
+  }
+
+  // ===== EVENTS =====
+  btnLoad.addEventListener('click', fetchData);
+  
+  btnPrint.addEventListener('click', () => {
+    window.print();
+  });
+
+  btnReset.addEventListener('click', () => {
+    previewWrap.innerHTML = `
+      <div class="empty-state" id="emptyState">
+        Silakan klik <b>Ambil Data</b> untuk memuat label dari Spreadsheet.
+      </div>
+    `;
+    btnPrint.disabled = true;
+    showToast('🔄 Preview dibersihkan');
+  });
+
+  // Muat otomatis saat pertama kali dibuka
+  window.onload = () => {
+    // Uncomment baris di bawah jika ingin auto-load
+    // fetchData();
+  };
+
+})();
+</script>
+</body>
+</html>

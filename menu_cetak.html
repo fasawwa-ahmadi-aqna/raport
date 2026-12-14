@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Print - Menu Utama</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #0f0f13;
+    --surface: #1a1a22;
+    --surface-2: #23232d;
+    --accent: #6c5ce7;
+    --accent-2: #a29bfe;
+    --accent-glow: rgba(108, 92, 231, 0.35);
+    --text: #f1f1f5;
+    --text-dim: #8b8b9e;
+    --border: rgba(255,255,255,0.08);
+    --radius: 24px;
+  }
+
+  body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background-image:
+      radial-gradient(ellipse 80% 50% at 50% -20%, rgba(108,92,231,0.15), transparent),
+      radial-gradient(ellipse 60% 40% at 100% 100%, rgba(162,155,254,0.08), transparent);
+    padding: 20px;
+  }
+
+  /* ===== HEADER ===== */
+  .header {
+    text-align: center;
+    margin-bottom: 50px;
+    animation: fadeInDown 0.6s ease-out;
+  }
+
+  .logo-icon {
+    width: 70px;
+    height: 70px;
+    border-radius: 20px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    display: grid;
+    place-items: center;
+    font-size: 32px;
+    margin: 0 auto 20px;
+    box-shadow: 0 10px 30px var(--accent-glow);
+  }
+
+  .header h1 {
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    margin-bottom: 8px;
+  }
+
+  .header p {
+    font-size: 15px;
+    color: var(--text-dim);
+    font-weight: 500;
+  }
+
+  /* ===== MENU GRID ===== */
+  .menu-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 24px;
+    width: 100%;
+    max-width: 800px;
+    animation: fadeInUp 0.6s ease-out 0.2s both;
+  }
+
+  .menu-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 40px 30px;
+    text-align: center;
+    text-decoration: none;
+    color: var(--text);
+    transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* Efek Glow di belakang kartu */
+  .menu-card::before {
+    content: '';
+    position: absolute;
+    top: -50%; left: -50%;
+    width: 200%; height: 200%;
+    background: radial-gradient(circle, var(--accent-glow) 0%, transparent 60%);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    pointer-events: none;
+  }
+
+  .menu-card:hover {
+    transform: translateY(-8px);
+    border-color: var(--accent);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+    background: var(--surface-2);
+  }
+
+  .menu-card:hover::before {
+    opacity: 1;
+  }
+
+  .menu-icon {
+    font-size: 48px;
+    margin-bottom: 20px;
+    transition: transform 0.3s ease;
+  }
+
+  .menu-card:hover .menu-icon {
+    transform: scale(1.1) rotate(5deg);
+  }
+
+  .menu-card h2 {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .menu-card p {
+    font-size: 14px;
+    color: var(--text-dim);
+    line-height: 1.5;
+    position: relative;
+    z-index: 1;
+  }
+
+  .menu-badge {
+    margin-top: 20px;
+    padding: 6px 14px;
+    background: rgba(108, 92, 231, 0.15);
+    border: 1px solid rgba(108, 92, 231, 0.3);
+    color: var(--accent-2);
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ===== ANIMASI ===== */
+  @keyframes fadeInDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ===== FOOTER ===== */
+  .footer {
+    margin-top: 60px;
+    font-size: 13px;
+    color: var(--text-dim);
+    font-weight: 500;
+    animation: fadeInUp 0.6s ease-out 0.4s both;
+  }
+
+  @media (max-width: 600px) {
+    .header h1 { font-size: 24px; }
+    .menu-grid { grid-template-columns: 1fr; }
+    .menu-card { padding: 30px 20px; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="logo-icon">🖨️</div>
+    <h1>Smart Print</h1>
+    <p>Pusat Cetak Dokumen & Media Sekolah</p>
+  </div>
+
+  <div class="menu-grid">
+    
+    <!-- MENU 1: CETAK FOTO -->
+    <a href="cetak-photo.html" class="menu-card">
+      <div class="menu-icon">🖼️</div>
+      <h2>Cetak Foto A4</h2>
+      <p>Cetak 6 foto sekaligus dalam satu lembar kertas A4. Pilih langsung dari galeri lokal Anda.</p>
+      <div class="menu-badge">6 Foto / A4</div>
+    </a>
+
+    <!-- MENU 2: CETAK LABEL -->
+    <a href="cetak-label.html" class="menu-card">
+      <div class="menu-icon">🏷️</div>
+      <h2>Cetak Label Nama</h2>
+      <p>Cetak label nama dan NISN/NIS siswa secara massal. Data ditarik langsung dari Google Sheets.</p>
+      <div class="menu-badge">12 Label / A4</div>
+    </a>
+
+  </div>
+
+  <div class="footer">
+    &copy; 2026 Smart Report AI - All Rights Reserved.
+  </div>
+
+</body>
+</html>
