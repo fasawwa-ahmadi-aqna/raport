@@ -14,6 +14,7 @@
     --surface: #1a1a22;
     --surface-2: #23232d;
     --accent: #6c5ce7;
+	--back: #800000;
     --accent-2: #a29bfe;
     --accent-glow: rgba(108, 92, 231, 0.35);
     --text: #f1f1f5;
@@ -68,6 +69,12 @@
     cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
     transition: all 0.2s ease;
   }
+  
+  .btn-back {
+    background: linear-gradient(135deg, var(--back), #7c6cf0);
+    color: #fff; box-shadow: 0 8px 24px var(--accent-glow);
+  }
+  .btn-back:hover { transform: translateY(-2px); box-shadow: 0 12px 32px var(--accent-glow); }
 
   .btn-primary {
     background: linear-gradient(135deg, var(--accent), #7c6cf0);
@@ -250,6 +257,7 @@
       <h1>Label Nama A4</h1>
       <p>Cetak 12 label per lembar</p>
     </div>
+	<a href="menu-cetak.html" class="btn btn-back">Kembali</a>
   </div>
   <div class="toolbar">
     <button class="btn btn-ghost" id="btnReset" title="Muat Ulang Data">
