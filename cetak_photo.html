@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PhotoGrid A4 - Cetak 6 Foto</title>
+<title>PhotoGrid A4 - Cetak Multi Halaman</title>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
@@ -18,7 +18,7 @@
     --surface: #1a1a22;
     --surface-2: #23232d;
     --accent: #6c5ce7;
-	--back: #800000;
+    --back: #800000;
     --accent-2: #a29bfe;
     --accent-glow: rgba(108, 92, 231, 0.35);
     --text: #f1f1f5;
@@ -98,11 +98,13 @@
     align-items: center;
     gap: 8px;
     transition: all 0.2s ease;
+    text-decoration: none;
   }
-  
+
   .btn-back {
     background: linear-gradient(135deg, var(--back), #7c6cf0);
-    color: #fff; box-shadow: 0 8px 24px var(--accent-glow);
+    color: #fff;
+    box-shadow: 0 8px 24px var(--accent-glow);
   }
   .btn-back:hover { transform: translateY(-2px); box-shadow: 0 12px 32px var(--accent-glow); }
 
@@ -126,16 +128,6 @@
   .btn-ghost:hover {
     background: #2d2d3a;
     border-color: var(--accent);
-  }
-
-  .btn-danger {
-    background: rgba(255, 80, 80, 0.12);
-    color: #ff6b6b;
-    border: 1px solid rgba(255,80,80,0.25);
-  }
-
-  .btn-danger:hover {
-    background: rgba(255, 80, 80, 0.2);
   }
 
   .btn:disabled {
@@ -334,6 +326,36 @@
     font-weight: 500;
   }
 
+  .fit-control {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .fit-control label {
+    color: var(--text-dim);
+    font-weight: 600;
+  }
+
+  .fit-select {
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 7px 12px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    outline: none;
+    transition: border-color 0.2s ease;
+  }
+
+  .fit-select:hover,
+  .fit-select:focus {
+    border-color: var(--accent);
+  }
+
   /* ===== A4 PREVIEW ===== */
   .preview-wrap {
     background: var(--surface);
@@ -341,7 +363,25 @@
     border-radius: var(--radius);
     padding: 28px;
     display: flex;
-    justify-content: center;
+    flex-direction: column;
+    align-items: center;
+    gap: 28px;
+  }
+
+  .sheet-block {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .sheet-page-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-dim);
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
   }
 
   .sheet {
@@ -350,24 +390,20 @@
     min-height: 297mm;
     max-width: 100%;
     padding: 25mm 10mm 10mm 10mm;
-	grid-template-columns: 1fr 1fr;
-    grid-template-rows: repeat(3, auto);  /* tinggi baris otomatis */
-    gap: 5mm;                             /* jadikan 0, nanti diatur manual */
-    row-gap: 5mm;                        /* ← jarak antar baris diperbesar */
-    column-gap: 5mm;                      /* jarak antar kolom tetap */
-    align-content: start;                 /* baris nempel ke atas */
-    row-gap: 15mm;
-    display: grid;
     grid-template-columns: 1fr 1fr;
-    grid-template-rows: repeat(3, 1fr);
+    grid-template-rows: repeat(3, auto);
     gap: 5mm;
+    row-gap: 15mm;
+    column-gap: 5mm;
+    align-content: start;
+    display: grid;
     box-shadow: 0 20px 60px rgba(0,0,0,0.5);
     position: relative;
     color: #000;
   }
 
   .sheet .slot {
-	height: 65mm; 
+    height: 65mm;
     position: relative;
     background: #f5f5f7;
     border: 1.5px dashed #d0d0d8;
@@ -385,6 +421,18 @@
     display: block;
   }
 
+  .sheet.fit-cover .slot img {
+    object-fit: cover;
+  }
+
+  .sheet.fit-contain .slot img {
+    object-fit: contain;
+  }
+
+  .sheet.fit-fill .slot img {
+    object-fit: fill;
+  }
+
   .sheet .slot .slot-num {
     font-size: 13px;
     font-weight: 700;
@@ -395,6 +443,10 @@
   .sheet .slot.filled {
     border: none;
     background: #000;
+  }
+
+  .sheet.fit-contain .slot.filled {
+    background: #fff;
   }
 
   /* ===== TOAST ===== */
@@ -436,7 +488,7 @@
     .logo h1 { font-size: 18px; }
     .toolbar .btn { padding: 10px 16px; font-size: 13px; }
     .gallery { grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); }
-    .preview-wrap { padding: 12px; }
+    .preview-wrap { padding: 12px; gap: 20px; }
     .sheet { padding: 4mm; gap: 3mm; }
   }
 
@@ -447,7 +499,7 @@
       margin: 0;
       padding: 0;
     }
-    header, .toolbar, .dropzone, .gallery, .section-label, .infobar, .preview-wrap > *:not(.sheet), .empty-note, .toast {
+    header, .toolbar, .dropzone, .gallery, .section-label, .infobar, .sheet-page-label, .empty-note, .toast {
       display: none !important;
     }
     main { padding: 0; margin: 0; max-width: none; }
@@ -459,23 +511,37 @@
       display: block;
       border-radius: 0;
     }
+    .sheet-block {
+      display: block;
+      margin: 0;
+      padding: 0;
+      page-break-after: always;
+      break-after: page;
+    }
+    .sheet-block:last-child {
+      page-break-after: auto;
+      break-after: auto;
+    }
     .sheet {
-		box-shadow: none;
-		width: 210mm;
-		height: 297mm;
-		box-sizing: border-box;          /* ← penting! */
-		padding: 20mm 10mm 10mm 10mm;    /* atas 20mm, kanan 10, bawah 10, kiri 10 */
-		grid-template-rows: repeat(3, auto);
-		row-gap: 15mm;
-		column-gap: 5mm;
-		align-content: start;
-		page-break-after: always;
-		margin: 0;                       /* ← WAJIB 0 */
-	}
+      box-shadow: none;
+      width: 210mm;
+      height: 297mm;
+      min-height: 297mm;
+      box-sizing: border-box;
+      padding: 20mm 10mm 10mm 10mm;
+      grid-template-rows: repeat(3, auto);
+      row-gap: 15mm;
+      column-gap: 5mm;
+      align-content: start;
+      margin: 0;
+    }
     .sheet .slot {
       border: none;
       background: #000;
       break-inside: avoid;
+    }
+    .sheet.fit-contain .slot.filled {
+      background: #fff;
     }
     .sheet .slot .slot-num { display: none; }
     @page {
@@ -492,9 +558,9 @@
     <div class="logo-icon">🖼️</div>
     <div>
       <h1>PhotoGrid A4</h1>
-      <p>Cetak 6 foto dalam satu lembar</p>
+      <p>Cetak 6 foto per lembar A4 (otomatis multi-halaman)</p>
     </div>
-	<a href="menu-cetak.html" class="btn btn-back">Kembali</a>
+    <a href="menu-cetak.html" class="btn btn-back">Kembali</a>
   </div>
   <div class="toolbar">
     <button class="btn btn-ghost" id="btnReset" title="Hapus semua foto">
@@ -511,7 +577,7 @@
   <div class="dropzone" id="dropzone">
     <div class="dropzone-icon">📂</div>
     <h3>Pilih foto dari galeri</h3>
-    <p>Klik di sini atau seret (drag &amp; drop) foto ke area ini</p>
+    <p>Klik di sini atau seret (drag & drop) foto ke area ini</p>
     <input type="file" id="fileInput" accept="image/*" multiple hidden>
   </div>
 
@@ -524,23 +590,22 @@
   <div class="infobar">
     <div class="count">
       <span class="dot"></span>
-      <span id="selectedInfo">0 / 6 foto terpilih</span>
+      <span id="selectedInfo">0 foto terpilih • 1 halaman</span>
     </div>
-    <div class="hint" id="hintText">Pilih 6 foto untuk mengisi 1 lembar A4</div>
+    <div class="fit-control">
+      <label for="objectFitSelect">Mode Foto:</label>
+      <select id="objectFitSelect" class="fit-select" aria-label="Pilih mode object-fit foto">
+        <option value="cover" selected>Cover (Crop Proporsional)</option>
+        <option value="contain">Contain (Utuh / Tanpa Crop)</option>
+        <option value="fill">Fill (Penuhi Kotak)</option>
+      </select>
+    </div>
+    <div class="hint" id="hintText">Pilih foto dari galeri untuk memulai</div>
   </div>
 
   <!-- A4 PREVIEW -->
   <div class="section-label">Preview Lembar A4</div>
-  <div class="preview-wrap">
-    <div class="sheet" id="sheet">
-      <div class="slot" data-slot="0"><span class="slot-num">1</span></div>
-      <div class="slot" data-slot="1"><span class="slot-num">2</span></div>
-      <div class="slot" data-slot="2"><span class="slot-num">3</span></div>
-      <div class="slot" data-slot="3"><span class="slot-num">4</span></div>
-      <div class="slot" data-slot="4"><span class="slot-num">5</span></div>
-      <div class="slot" data-slot="5"><span class="slot-num">6</span></div>
-    </div>
-  </div>
+  <div class="preview-wrap" id="previewWrap"></div>
 </main>
 
 <div class="toast" id="toast"></div>
@@ -550,24 +615,26 @@
   'use strict';
 
   // ===== STATE =====
-  const MAX_SELECT = 6;
+  const PHOTOS_PER_PAGE = 6;
+  const ALLOWED_FITS = ['cover', 'contain', 'fill'];
   let photos = [];          // semua foto: { id, url, name }
-  let selectedIds = [];     // urutan id foto yang dipilih (max 6)
+  let selectedIds = [];     // urutan id foto yang dipilih (tanpa batas maksimal)
+  let objectFitMode = 'cover';
   let idCounter = 0;
 
   // ===== DOM =====
-  const dropzone   = document.getElementById('dropzone');
-  const fileInput  = document.getElementById('fileInput');
-  const gallery    = document.getElementById('gallery');
-  const emptyNote  = document.getElementById('emptyNote');
-  const sheet      = document.getElementById('sheet');
-  const slots      = sheet.querySelectorAll('.slot');
-  const btnPrint   = document.getElementById('btnPrint');
-  const btnReset   = document.getElementById('btnReset');
-  const toastEl    = document.getElementById('toast');
-  const selectedInfo = document.getElementById('selectedInfo');
-  const hintText   = document.getElementById('hintText');
-  const galleryCount = document.getElementById('galleryCount');
+  const dropzone        = document.getElementById('dropzone');
+  const fileInput       = document.getElementById('fileInput');
+  const gallery         = document.getElementById('gallery');
+  const emptyNote       = document.getElementById('emptyNote');
+  const previewWrap     = document.getElementById('previewWrap');
+  const btnPrint        = document.getElementById('btnPrint');
+  const btnReset        = document.getElementById('btnReset');
+  const toastEl         = document.getElementById('toast');
+  const selectedInfo    = document.getElementById('selectedInfo');
+  const hintText        = document.getElementById('hintText');
+  const galleryCount    = document.getElementById('galleryCount');
+  const objectFitSelect = document.getElementById('objectFitSelect');
 
   // ===== TOAST =====
   let toastTimer;
@@ -576,6 +643,17 @@
     toastEl.classList.add('show');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+  }
+
+  // ===== OBJECT FIT =====
+  function applyObjectFit(mode) {
+    if (!ALLOWED_FITS.includes(mode)) return;
+    objectFitMode = mode;
+    objectFitSelect.value = mode;
+    previewWrap.querySelectorAll('.sheet').forEach(sheetEl => {
+      sheetEl.classList.remove('fit-cover', 'fit-contain', 'fit-fill');
+      sheetEl.classList.add(`fit-${mode}`);
+    });
   }
 
   // ===== LOAD FILES =====
@@ -602,11 +680,7 @@
         processed++;
 
         if (processed === files.length) {
-          // auto select sampai 6
-          const emptySlots = MAX_SELECT - selectedIds.length;
-          newPhotos.slice(0, emptySlots).forEach(p => {
-            if (selectedIds.length < MAX_SELECT) selectedIds.push(p.id);
-          });
+          newPhotos.forEach(p => selectedIds.push(p.id));
           render();
           showToast(`✅ ${files.length} foto dimuat`);
         }
@@ -618,7 +692,7 @@
   // ===== RENDER =====
   function render() {
     renderGallery();
-    renderSlots();
+    renderSheets();
     renderInfo();
     renderButtons();
   }
@@ -643,13 +717,11 @@
         <button class="remove" title="Hapus foto">✕</button>
       `;
 
-      // klik thumb = toggle pilih
       div.addEventListener('click', (e) => {
         if (e.target.classList.contains('remove')) return;
         toggleSelect(photo.id);
       });
 
-      // tombol hapus
       div.querySelector('.remove').addEventListener('click', (e) => {
         e.stopPropagation();
         removePhoto(photo.id);
@@ -659,41 +731,69 @@
     });
   }
 
-  function renderSlots() {
-    slots.forEach((slot, i) => {
-      slot.innerHTML = '';
-      slot.classList.remove('filled');
+  function renderSheets() {
+    previewWrap.innerHTML = '';
 
-      const id = selectedIds[i];
-      if (id !== undefined) {
-        const photo = photos.find(p => p.id === id);
+    const totalPages = Math.max(1, Math.ceil(selectedIds.length / PHOTOS_PER_PAGE));
+
+    for (let pageIdx = 0; pageIdx < totalPages; pageIdx++) {
+      const block = document.createElement('div');
+      block.className = 'sheet-block';
+
+      const pageLabel = document.createElement('div');
+      pageLabel.className = 'sheet-page-label';
+      const startPhoto = pageIdx * PHOTOS_PER_PAGE;
+      const pagePhotoCount = Math.min(PHOTOS_PER_PAGE, Math.max(0, selectedIds.length - startPhoto));
+      pageLabel.textContent = `Halaman ${pageIdx + 1} dari ${totalPages} (${pagePhotoCount} / ${PHOTOS_PER_PAGE} foto)`;
+      block.appendChild(pageLabel);
+
+      const sheetEl = document.createElement('div');
+      sheetEl.className = `sheet fit-${objectFitMode}`;
+
+      for (let slotIdx = 0; slotIdx < PHOTOS_PER_PAGE; slotIdx++) {
+        const globalIndex = pageIdx * PHOTOS_PER_PAGE + slotIdx;
+        const slot = document.createElement('div');
+        slot.className = 'slot';
+        slot.dataset.slot = slotIdx;
+
+        const id = selectedIds[globalIndex];
+        const photo = id !== undefined ? photos.find(p => p.id === id) : null;
+
         if (photo) {
           const img = document.createElement('img');
           img.src = photo.url;
           img.alt = photo.name;
           slot.appendChild(img);
           slot.classList.add('filled');
-          return;
+        } else {
+          const num = document.createElement('span');
+          num.className = 'slot-num';
+          num.textContent = slotIdx + 1;
+          slot.appendChild(num);
         }
+
+        sheetEl.appendChild(slot);
       }
-      // kosong
-      const num = document.createElement('span');
-      num.className = 'slot-num';
-      num.textContent = i + 1;
-      slot.appendChild(num);
-    });
+
+      block.appendChild(sheetEl);
+      previewWrap.appendChild(block);
+    }
   }
 
   function renderInfo() {
     const n = selectedIds.length;
-    selectedInfo.textContent = `${n} / ${MAX_SELECT} foto terpilih`;
+    const totalPages = Math.max(1, Math.ceil(n / PHOTOS_PER_PAGE));
+    const remainder = n % PHOTOS_PER_PAGE;
+
+    selectedInfo.textContent = `${n} foto terpilih • ${totalPages} halaman`;
 
     if (n === 0) {
       hintText.textContent = 'Pilih foto dari galeri untuk memulai';
-    } else if (n < MAX_SELECT) {
-      hintText.textContent = `Kurang ${MAX_SELECT - n} foto lagi untuk penuh`;
+    } else if (remainder === 0) {
+      hintText.textContent = `✅ Semua ${totalPages} halaman terisi penuh (${n} foto)`;
     } else {
-      hintText.textContent = '✅ Lembar A4 penuh! Siap dicetak';
+      const needed = PHOTOS_PER_PAGE - remainder;
+      hintText.textContent = `Halaman ${totalPages} terisi ${remainder} foto (kurang ${needed} foto lagi untuk penuh)`;
     }
   }
 
@@ -707,14 +807,9 @@
     const idx = selectedIds.indexOf(id);
     if (idx > -1) {
       selectedIds.splice(idx, 1);
-      render();
-      return;
+    } else {
+      selectedIds.push(id);
     }
-    if (selectedIds.length >= MAX_SELECT) {
-      showToast('⚠️ Maksimal 6 foto. Hapus pilihan dulu.');
-      return;
-    }
-    selectedIds.push(id);
     render();
   }
 
@@ -751,7 +846,6 @@
     fileInput.value = '';
   });
 
-  // Drag & drop
   ['dragenter', 'dragover'].forEach(evt => {
     dropzone.addEventListener(evt, (e) => {
       e.preventDefault();
@@ -770,7 +864,6 @@
     if (e.dataTransfer.files.length) loadFiles(e.dataTransfer.files);
   });
 
-  // Paste dari clipboard
   document.addEventListener('paste', (e) => {
     const items = e.clipboardData?.items;
     if (!items) return;
@@ -782,6 +875,11 @@
       }
     }
     if (imageFiles.length) loadFiles(imageFiles);
+  });
+
+  objectFitSelect.addEventListener('change', (e) => {
+    applyObjectFit(e.target.value);
+    showToast(`🖼️ Mode foto: ${e.target.value}`);
   });
 
   btnPrint.addEventListener('click', printSheet);
